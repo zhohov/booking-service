@@ -5,9 +5,9 @@ from .base import Base
 
 
 class User(Base):
-    __tablename__ = "users"
+    __tablename__ = 'users'
     __table_args__ = (
-        CheckConstraint("role IN ('user', 'admin')", name="ck_users_role"),
+        CheckConstraint("role IN ('user', 'admin')", name='ck_users_role'),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -15,4 +15,4 @@ class User(Base):
     first_name: Mapped[str] = mapped_column(String(100))
     last_name: Mapped[str] = mapped_column(String(100))
     password_hash: Mapped[str]
-    role: Mapped[str] = mapped_column(String(16), server_default="user")
+    role: Mapped[str] = mapped_column(String(16), server_default='user')

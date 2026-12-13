@@ -7,11 +7,11 @@ from .base import Base
 
 
 class Hotel(Base):
-    __tablename__ = "hotels"
+    __tablename__ = 'hotels'
 
     id: Mapped[int] = mapped_column(primary_key=True)
     city_id: Mapped[int] = mapped_column(
-        ForeignKey("cities.id"),
+        ForeignKey('cities.id'),
         index=True,
     )
     name: Mapped[str] = mapped_column(String(200))
