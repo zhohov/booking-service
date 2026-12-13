@@ -1,29 +1,40 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
-from src.api.dependencies import DBSession
-from src.auth.password import Argon2PasswordHasher
-from src.repositories.user import UserRepository
-from src.schemas.auth import RegisterRequest, UserResponse
-from src.services.auth import AuthService, EmailAlreadyRegisteredError
+from src.api.dependencies import Auth
+from src.schemas import (
+    LoginRequest,
+    RefreshTokenRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserResponse,
+)
 
 router = APIRouter(prefix='/auth', tags=['auth'])
-password_hasher = Argon2PasswordHasher()
 
 
 @router.post('/register', status_code=status.HTTP_201_CREATED)
 async def register(
     data: RegisterRequest,
-    session: DBSession,
+    auth_service: Auth,
 ) -> UserResponse:
-    service = AuthService(UserRepository(session), password_hasher)
-
-    try:
-        async with session.begin():
-            user = await service.register(data)
-    except EmailAlreadyRegisteredError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail='Email уже зарегистрирован',
-        ) from exc
+    user = await auth_service.register(data)
 
     return UserResponse.model_validate(user, from_attributes=True)
+
+
+@router.post('/login')
+async def login(data: LoginRequest, auth_service: Auth) -> TokenResponse:
+    return await auth_service.login(data)
+
+
+@router.post('/logout', status_code=status.HTTP_204_NO_CONTENT)
+async def logout(data: RefreshTokenRequest, auth_service: Auth) -> None:
+    await auth_service.logout(data.refresh_token)
+
+
+@router.post('/refresh')
+async def refresh(
+    data: RefreshTokenRequest,
+    auth_service: Auth,
+) -> TokenResponse:
+    return await auth_service.refresh(data.refresh_token)

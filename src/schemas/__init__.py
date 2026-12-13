@@ -1,17 +1,17 @@
 from .auth import (
-    ChangePasswordRequest,
     LoginRequest,
     RefreshTokenRequest,
     RegisterRequest,
     TokenResponse,
-    UserResponse,
 )
+from .user import AuthUser, ChangePasswordRequest, UserResponse
 
 __all__ = [
-    'ChangePasswordRequest',
     'LoginRequest',
     'RefreshTokenRequest',
     'RegisterRequest',
     'TokenResponse',
+    'AuthUser',
     'UserResponse',
+    'ChangePasswordRequest',
 ]

@@ -3,9 +3,7 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 
-
-class InvalidTokenError(Exception):
-    pass
+from src.errors import InvalidTokenError
 
 
 class TokenService(ABC):
