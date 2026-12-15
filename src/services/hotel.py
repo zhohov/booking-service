@@ -1,6 +1,6 @@
 from src.errors import HotelNotFoundError
+from src.interfaces.repositories import AbstractHotelRepository
 from src.models import Hotel
-from src.repositories.hotel import AbstractHotelRepository
 from src.schemas import HotelCreateRequest, HotelFilters, HotelUpdateRequest
 
 

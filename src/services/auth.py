@@ -1,8 +1,7 @@
-from src.auth.jwt import TokenService
-from src.auth.password import PasswordHasher
 from src.errors import EmailAlreadyRegisteredError, InvalidCredentialsError
+from src.interfaces.auth import PasswordHasher, TokenService
+from src.interfaces.repositories import AbstractUserRepository
 from src.models import User
-from src.repositories.user import AbstractUserRepository
 from src.schemas import (
     LoginRequest,
     RegisterRequest,

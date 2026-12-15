@@ -1,40 +1,26 @@
-from abc import ABC, abstractmethod
 from typing import Optional
 
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.db.sqlstate import SQLState
 from src.errors import (
     HotelNotFoundError,
     RoomAlreadyExistsError,
     RoomHasBookingsError,
 )
+from src.infrastructure.db import SQLState
+from src.interfaces.repositories import AbstractRoomRepository
 from src.models import Booking, Hotel, Room
 from src.models.booking import BookingStatus
 from src.schemas import RoomFilters
 
 
-class AbstractRoomRepository(ABC):
-    @abstractmethod
-    async def get_by_id(self, room_id: int) -> Optional[Room]:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def get_list(self, filters: RoomFilters) -> list[Room]:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def save(self, room: Room) -> None:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def delete(self, room_id: int) -> bool:
-        raise NotImplementedError
-
-
 class RoomRepository(AbstractRoomRepository):
+    """
+    Реализация репозитория номеров для SQLAlchemy
+    """
+
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 

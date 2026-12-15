@@ -5,13 +5,15 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.auth.jwt import JWTService, TokenService
-from src.auth.password import Argon2PasswordHasher
-from src.db.session import get_session
 from src.errors import AdminRequiredError
-from src.repositories.hotel import HotelRepository
-from src.repositories.room import RoomRepository
-from src.repositories.user import UserRepository
+from src.infrastructure.auth import Argon2PasswordHasher, JWTService
+from src.infrastructure.db import get_session
+from src.infrastructure.repositories import (
+    HotelRepository,
+    RoomRepository,
+    UserRepository,
+)
+from src.interfaces.auth import TokenService
 from src.schemas import AuthUser
 from src.services.auth import AuthService
 from src.services.hotel import HotelService

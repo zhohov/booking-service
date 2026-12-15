@@ -1,6 +1,6 @@
 from src.errors import RoomNotFoundError
+from src.interfaces.repositories import AbstractRoomRepository
 from src.models import Room
-from src.repositories.room import AbstractRoomRepository
 from src.schemas import RoomCreateRequest, RoomFilters, RoomUpdateRequest
 
 
