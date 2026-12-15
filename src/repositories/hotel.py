@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.errors import CityNotFoundError, HotelHasRoomsError
 from src.models import Hotel
+from src.schemas import HotelFilters
 
 
 class AbstractHotelRepository(ABC):
@@ -15,9 +16,7 @@ class AbstractHotelRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_list(
-        self, *, city_id: Optional[int], limit: int, offset: int
-    ) -> list[Hotel]:
+    async def get_list(self, filters: HotelFilters) -> list[Hotel]:
         raise NotImplementedError
 
     @abstractmethod
@@ -36,13 +35,16 @@ class HotelRepository(AbstractHotelRepository):
     async def get_by_id(self, hotel_id: int) -> Optional[Hotel]:
         return await self.session.get(Hotel, hotel_id)
 
-    async def get_list(
-        self, *, city_id: Optional[int], limit: int, offset: int
-    ) -> list[Hotel]:
-        query = select(Hotel).order_by(Hotel.id).limit(limit).offset(offset)
-        if city_id is not None:
-            query = query.where(Hotel.city_id == city_id)
+    async def get_list(self, filters: HotelFilters) -> list[Hotel]:
+        query = select(Hotel)
+        if filters.city_id is not None:
+            query = query.where(Hotel.city_id == filters.city_id)
 
+        query = (
+            query.order_by(Hotel.id)
+            .limit(filters.limit)
+            .offset(filters.offset)
+        )
         result = await self.session.scalars(query)
         return list(result)
 
