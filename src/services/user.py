@@ -1,7 +1,7 @@
-from src.auth.password import PasswordHasher
 from src.errors import InvalidCurrentPasswordError, UserNotFoundError
+from src.interfaces.auth import PasswordHasher
+from src.interfaces.repositories import AbstractUserRepository
 from src.models import User
-from src.repositories.user import AbstractUserRepository
 
 
 class UserService:

@@ -1,42 +1,11 @@
-from abc import ABC, abstractmethod
 from typing import Optional
 
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.interfaces.repositories import AbstractUserRepository
 from src.models import User
-
-
-class AbstractUserRepository(ABC):
-    """
-    Интерфейс репозитория для работы с пользователями
-    """
-
-    @abstractmethod
-    async def create(
-        self,
-        *,
-        email: str,
-        first_name: str,
-        last_name: str,
-        password_hash: str,
-    ) -> Optional[User]:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def get_by_id(self, user_id: int) -> Optional[User]:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def get_by_email(self, email: str) -> Optional[User]:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def update_password_hash(
-        self, user_id: int, current_hash: str, new_hash: str
-    ) -> bool:
-        raise NotImplementedError
 
 
 class UserRepository(AbstractUserRepository):

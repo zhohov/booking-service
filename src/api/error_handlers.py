@@ -2,14 +2,28 @@ from fastapi import Request, status
 from fastapi.responses import JSONResponse
 
 from src.errors import (
+    AdminRequiredError,
+    CityNotFoundError,
     EmailAlreadyRegisteredError,
+    HotelHasRoomsError,
+    HotelNotFoundError,
     InvalidCredentialsError,
     InvalidCurrentPasswordError,
     InvalidTokenError,
+    RoomAlreadyExistsError,
+    RoomHasBookingsError,
+    RoomNotFoundError,
     UserNotFoundError,
 )
 
 ERROR_STATUS: dict[type[Exception], int] = {
+    AdminRequiredError: status.HTTP_403_FORBIDDEN,
+    CityNotFoundError: status.HTTP_404_NOT_FOUND,
+    HotelNotFoundError: status.HTTP_404_NOT_FOUND,
+    RoomNotFoundError: status.HTTP_404_NOT_FOUND,
+    RoomAlreadyExistsError: status.HTTP_409_CONFLICT,
+    HotelHasRoomsError: status.HTTP_409_CONFLICT,
+    RoomHasBookingsError: status.HTTP_409_CONFLICT,
     EmailAlreadyRegisteredError: status.HTTP_409_CONFLICT,
     InvalidCredentialsError: status.HTTP_401_UNAUTHORIZED,
     InvalidCurrentPasswordError: status.HTTP_400_BAD_REQUEST,

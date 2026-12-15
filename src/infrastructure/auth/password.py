@@ -1,20 +1,15 @@
-from abc import ABC, abstractmethod
 from asyncio import to_thread
 
 from pwdlib import PasswordHash
 
-
-class PasswordHasher(ABC):
-    @abstractmethod
-    async def hash(self, password: str) -> str:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def verify(self, password: str, password_hash: str) -> bool:
-        raise NotImplementedError
+from src.interfaces.auth import PasswordHasher
 
 
 class Argon2PasswordHasher(PasswordHasher):
+    """
+    Реализация сервиса для работы с хэшированием пароля
+    """
+
     def __init__(self) -> None:
         self.hasher = PasswordHash.recommended()
 

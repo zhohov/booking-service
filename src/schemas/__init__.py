@@ -4,6 +4,18 @@ from .auth import (
     RegisterRequest,
     TokenResponse,
 )
+from .hotel import (
+    HotelCreateRequest,
+    HotelFilters,
+    HotelResponse,
+    HotelUpdateRequest,
+)
+from .room import (
+    RoomCreateRequest,
+    RoomFilters,
+    RoomResponse,
+    RoomUpdateRequest,
+)
 from .user import AuthUser, ChangePasswordRequest, UserResponse
 
 __all__ = [
@@ -11,6 +23,14 @@ __all__ = [
     'RefreshTokenRequest',
     'RegisterRequest',
     'TokenResponse',
+    'HotelCreateRequest',
+    'HotelFilters',
+    'HotelResponse',
+    'HotelUpdateRequest',
+    'RoomCreateRequest',
+    'RoomFilters',
+    'RoomResponse',
+    'RoomUpdateRequest',
     'AuthUser',
     'UserResponse',
     'ChangePasswordRequest',

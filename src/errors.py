@@ -23,3 +23,31 @@ class UserNotFoundError(ApplicationError):
 
 class InvalidCurrentPasswordError(ApplicationError):
     message = 'Неверный текущий пароль'
+
+
+class AdminRequiredError(ApplicationError):
+    message = 'Недостаточно прав'
+
+
+class CityNotFoundError(ApplicationError):
+    message = 'Город не найден'
+
+
+class HotelNotFoundError(ApplicationError):
+    message = 'Отель не найден'
+
+
+class RoomNotFoundError(ApplicationError):
+    message = 'Номер не найден'
+
+
+class RoomAlreadyExistsError(ApplicationError):
+    message = 'В этом отеле уже есть такой номер'
+
+
+class HotelHasRoomsError(ApplicationError):
+    message = 'Нельзя удалить отель, пока в нем есть номера'
+
+
+class RoomHasBookingsError(ApplicationError):
+    message = 'Нельзя удалить номер, для которого есть бронирования'
