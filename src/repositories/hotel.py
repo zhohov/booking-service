@@ -5,6 +5,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.db.sqlstate import SQLState
 from src.errors import CityNotFoundError, HotelHasRoomsError
 from src.models import Hotel
 from src.schemas import HotelFilters
@@ -53,7 +54,7 @@ class HotelRepository(AbstractHotelRepository):
         try:
             await self.session.flush()
         except IntegrityError as e:
-            if e.orig.sqlstate == '23503':
+            if e.orig.sqlstate == SQLState.FOREIGN_KEY_VIOLATION:
                 raise CityNotFoundError from e
             raise
 
@@ -62,6 +63,6 @@ class HotelRepository(AbstractHotelRepository):
         try:
             return await self.session.scalar(query) is not None
         except IntegrityError as e:
-            if e.orig.sqlstate == '23503':
+            if e.orig.sqlstate == SQLState.FOREIGN_KEY_VIOLATION:
                 raise HotelHasRoomsError from e
             raise

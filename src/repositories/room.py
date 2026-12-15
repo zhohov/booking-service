@@ -5,6 +5,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.db.sqlstate import SQLState
 from src.errors import (
     HotelNotFoundError,
     RoomAlreadyExistsError,
@@ -58,7 +59,9 @@ class RoomRepository(AbstractRoomRepository):
                 select(Booking.id)
                 .where(
                     Booking.room_id == Room.id,
-                    Booking.status == BookingStatus.CONFIRMED,
+                    Booking.status.in_(
+                        [BookingStatus.PENDING, BookingStatus.CONFIRMED]
+                    ),
                     Booking.check_in < filters.check_out,
                     Booking.check_out > filters.check_in,
                 )
@@ -77,9 +80,9 @@ class RoomRepository(AbstractRoomRepository):
         try:
             await self.session.flush()
         except IntegrityError as e:
-            if e.orig.sqlstate == '23503':
+            if e.orig.sqlstate == SQLState.FOREIGN_KEY_VIOLATION:
                 raise HotelNotFoundError from e
-            if e.orig.sqlstate == '23505':
+            if e.orig.sqlstate == SQLState.UNIQUE_VIOLATION:
                 raise RoomAlreadyExistsError from e
             raise
 
@@ -88,6 +91,6 @@ class RoomRepository(AbstractRoomRepository):
         try:
             return await self.session.scalar(query) is not None
         except IntegrityError as e:
-            if e.orig.sqlstate == '23503':
+            if e.orig.sqlstate == SQLState.FOREIGN_KEY_VIOLATION:
                 raise RoomHasBookingsError from e
             raise
