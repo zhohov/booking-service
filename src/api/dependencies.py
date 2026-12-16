@@ -9,6 +9,7 @@ from src.errors import AdminRequiredError
 from src.infrastructure.auth import Argon2PasswordHasher, JWTService
 from src.infrastructure.db import get_session
 from src.infrastructure.repositories import (
+    BookingRepository,
     HotelRepository,
     RoomRepository,
     UserRepository,
@@ -16,6 +17,7 @@ from src.infrastructure.repositories import (
 from src.interfaces.auth import TokenService
 from src.schemas import AuthUser
 from src.services.auth import AuthService
+from src.services.booking import BookingService
 from src.services.hotel import HotelService
 from src.services.room import RoomService
 from src.services.user import UserService
@@ -39,6 +41,10 @@ def get_hotel_service(session: DBSession) -> HotelService:
 
 def get_room_service(session: DBSession) -> RoomService:
     return RoomService(RoomRepository(session))
+
+
+def get_booking_service(session: DBSession) -> BookingService:
+    return BookingService(BookingRepository(session), RoomRepository(session))
 
 
 def get_token_service() -> TokenService:
@@ -67,4 +73,7 @@ Auth = Annotated[AuthService, Depends(get_auth_service, scope='function')]
 Users = Annotated[UserService, Depends(get_user_service, scope='function')]
 Hotels = Annotated[HotelService, Depends(get_hotel_service, scope='function')]
 Rooms = Annotated[RoomService, Depends(get_room_service, scope='function')]
+Bookings = Annotated[
+    BookingService, Depends(get_booking_service, scope='function')
+]
 Tokens = Annotated[TokenService, Depends(get_token_service)]

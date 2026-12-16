@@ -4,6 +4,15 @@ from .auth import (
     RegisterRequest,
     TokenResponse,
 )
+from .booking import (
+    AdminBookingDetails,
+    AdminBookingFilters,
+    BookingCreateRequest,
+    BookingDetails,
+    BookingFilters,
+    BookingResponse,
+    BookingUpdateRequest,
+)
 from .hotel import (
     HotelCreateRequest,
     HotelFilters,
@@ -23,6 +32,13 @@ __all__ = [
     'RefreshTokenRequest',
     'RegisterRequest',
     'TokenResponse',
+    'AdminBookingDetails',
+    'BookingDetails',
+    'BookingResponse',
+    'AdminBookingFilters',
+    'BookingCreateRequest',
+    'BookingFilters',
+    'BookingUpdateRequest',
     'HotelCreateRequest',
     'HotelFilters',
     'HotelResponse',

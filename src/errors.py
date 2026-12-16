@@ -51,3 +51,15 @@ class HotelHasRoomsError(ApplicationError):
 
 class RoomHasBookingsError(ApplicationError):
     message = 'Нельзя удалить номер, для которого есть бронирования'
+
+
+class BookingNotFoundError(ApplicationError):
+    message = 'Бронирование не найдено'
+
+
+class RoomUnavailableError(ApplicationError):
+    message = 'Номер занят на выбранные даты'
+
+
+class InvalidBookingStatusError(ApplicationError):
+    message = 'Операция недоступна в текущем статусе бронирования'
