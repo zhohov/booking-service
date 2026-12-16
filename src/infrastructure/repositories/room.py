@@ -12,8 +12,9 @@ from src.errors import (
 from src.infrastructure.db import SQLState
 from src.interfaces.repositories import AbstractRoomRepository
 from src.models import Booking, Hotel, Room
-from src.models.booking import BookingStatus
 from src.schemas import RoomFilters
+
+from .booking import overlapping_bookings
 
 
 class RoomRepository(AbstractRoomRepository):
@@ -26,6 +27,15 @@ class RoomRepository(AbstractRoomRepository):
 
     async def get_by_id(self, room_id: int) -> Optional[Room]:
         return await self.session.get(Room, room_id)
+
+    async def get_for_update(self, room_id: int) -> Optional[Room]:
+        query = (
+            select(Room)
+            .where(Room.id == room_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return await self.session.scalar(query)
 
     async def get_list(self, filters: RoomFilters) -> list[Room]:
         query = select(Room)
@@ -41,19 +51,10 @@ class RoomRepository(AbstractRoomRepository):
 
         if filters.check_in is not None and filters.check_out is not None:
             # В день выезда предыдущего гостя уже можно заселяться
-            occupied = (
-                select(Booking.id)
-                .where(
-                    Booking.room_id == Room.id,
-                    Booking.status.in_(
-                        [BookingStatus.PENDING, BookingStatus.CONFIRMED]
-                    ),
-                    Booking.check_in < filters.check_out,
-                    Booking.check_out > filters.check_in,
-                )
-                .exists()
-            )
-            query = query.where(~occupied)
+            occupied = overlapping_bookings(
+                filters.check_in, filters.check_out
+            ).where(Booking.room_id == Room.id)
+            query = query.where(~occupied.exists())
 
         query = (
             query.order_by(Room.id).limit(filters.limit).offset(filters.offset)
