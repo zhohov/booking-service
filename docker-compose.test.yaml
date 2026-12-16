@@ -1,0 +1,48 @@
+x-app: &app
+  environment:
+    DB_URL: postgresql+asyncpg://test:test@test-db:5432/booking_test
+    JWT_SECRET: local-test-key-only-for-booking-service
+    PYTHONDONTWRITEBYTECODE: "1"
+  volumes:
+    - ./alembic.ini:/app/alembic.ini:ro
+    - ./migrations:/app/migrations:ro
+    - ./tests:/app/tests:ro
+
+services:
+  test-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: booking_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test", "-d", "booking_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *app
+    build: .
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: sh -c "alembic upgrade head && exec uvicorn src.main:app --host 0.0.0.0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    <<: *app
+    build:
+      context: .
+      args:
+        POETRY_GROUPS: main,test
+    depends_on:
+      api:
+        condition: service_healthy
+    command: python -m pytest -p no:cacheprovider -q
