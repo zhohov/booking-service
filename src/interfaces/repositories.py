@@ -87,7 +87,9 @@ class AbstractRoomRepository(ABC):
 
 
 class AbstractBookingRepository(ABC):
-    """При чтении user_id=None снимает ограничение по владельцу для админа."""
+    """
+    Интерфейс репозитория бронирований
+    """
 
     @abstractmethod
     async def get_by_id(
@@ -97,12 +99,14 @@ class AbstractBookingRepository(ABC):
         user_id: Optional[int],
         for_update: bool = False,
     ) -> Optional[Booking]:
+        """При user_id=None ищет бронь без фильтра по владельцу"""
         raise NotImplementedError
 
     @abstractmethod
     async def get_list(
         self, filters: BookingFilters, *, user_id: Optional[int]
     ) -> list[Booking]:
+        """При user_id=None учитывает брони всех пользователей"""
         raise NotImplementedError
 
     @abstractmethod
@@ -114,7 +118,7 @@ class AbstractBookingRepository(ABC):
         *,
         exclude_booking_id: Optional[int] = None,
     ) -> bool:
-        """Перед записью проверяем даты под блокировкой номера."""
+        """Проверяет наличие пересекающихся бронирований"""
         raise NotImplementedError
 
     @abstractmethod

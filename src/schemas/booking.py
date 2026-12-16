@@ -23,8 +23,7 @@ from .validators import (
 
 class BookingDates(BaseModel):
     """
-    Схема с датами заезда и выезда, используется для
-    переопределения
+    Базовая схема дат бронирования
     """
 
     model_config = ConfigDict(extra='forbid')
@@ -67,7 +66,7 @@ class BookingFilters(BaseModel):
 
 class AdminBookingFilters(BookingFilters):
     """
-    Админ может смотреть информацию по всем бронированиям
+    Фильтры бронирований для администратора
     """
 
     hotel_id: Optional[PositiveInt] = None

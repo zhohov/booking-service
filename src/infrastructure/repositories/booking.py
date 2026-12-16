@@ -50,7 +50,6 @@ class BookingRepository(AbstractBookingRepository):
     async def get_list(
         self, filters: BookingFilters, *, user_id: Optional[int]
     ) -> list[Booking]:
-        """Дата фильтрует по пересечению с периодом, включая историю."""
         query = select(Booking)
         if user_id is not None:
             query = query.where(Booking.user_id == user_id)
