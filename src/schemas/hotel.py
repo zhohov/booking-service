@@ -2,6 +2,8 @@ from typing import Annotated, Optional, Self
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
+from .validators import validate_update
+
 HotelName = Annotated[str, Field(min_length=1, max_length=200)]
 HotelAddress = Annotated[str, Field(min_length=1, max_length=300)]
 
@@ -34,11 +36,7 @@ class HotelUpdateRequest(BaseModel):
     @model_validator(mode='after')
     def validate_changes(self) -> Self:
         """Только description можно явно сбросить в null"""
-        if not self.model_fields_set:
-            raise ValueError('Укажите хотя бы одно поле')
-        for field in self.model_fields_set - {'description'}:
-            if getattr(self, field) is None:
-                raise ValueError(f'Поле {field} не может быть null')
+        validate_update(self, nullable_fields=('description',))
         return self
 
 

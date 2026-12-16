@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
+from datetime import date
 from typing import Optional
 
-from src.models import Hotel, Room, User
-from src.schemas import HotelFilters, RoomFilters
+from src.models import Booking, Hotel, Room, User
+from src.schemas import BookingFilters, HotelFilters, RoomFilters
 
 
 class AbstractUserRepository(ABC):
@@ -68,6 +69,11 @@ class AbstractRoomRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    async def get_for_update(self, room_id: int) -> Optional[Room]:
+        """Блокирует строку номера до завершения транзакции."""
+        raise NotImplementedError
+
+    @abstractmethod
     async def get_list(self, filters: RoomFilters) -> list[Room]:
         raise NotImplementedError
 
@@ -77,4 +83,45 @@ class AbstractRoomRepository(ABC):
 
     @abstractmethod
     async def delete(self, room_id: int) -> bool:
+        raise NotImplementedError
+
+
+class AbstractBookingRepository(ABC):
+    """При чтении user_id=None снимает ограничение по владельцу для админа."""
+
+    @abstractmethod
+    async def get_by_id(
+        self,
+        booking_id: int,
+        *,
+        user_id: Optional[int],
+        for_update: bool = False,
+    ) -> Optional[Booking]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def get_list(
+        self, filters: BookingFilters, *, user_id: Optional[int]
+    ) -> list[Booking]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def has_overlap(
+        self,
+        room_id: int,
+        check_in: date,
+        check_out: date,
+        *,
+        exclude_booking_id: Optional[int] = None,
+    ) -> bool:
+        """Перед записью проверяем даты под блокировкой номера."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def save(self, booking: Booking) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def delete(self, booking_id: int, *, user_id: int) -> bool:
+        """Удаляет только отменённую бронь указанного пользователя."""
         raise NotImplementedError
